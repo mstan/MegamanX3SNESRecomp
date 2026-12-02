@@ -21,7 +21,7 @@
 #include "x3_coop_present.h"
 #include "x3_display.h"
 #include "x3_fixed_arena.h"
-#include "mmx_replay.h"
+#include "replay_adapter.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -1026,7 +1026,7 @@ void X3HardwareReset(void){
     s_x3_ws_stream_rom.grid_operand[0]=0x20;s_x3_ws_stream_rom.grid_operand[1]=0;
     s_x3_ws_stream_rom.columns_operand[0]=10;s_x3_ws_stream_rom.columns_operand[1]=0;
   }
-  WsShadowReset();X3Display_InvalidateCoopFrame();MmxReplayStateLoaded();
+  WsShadowReset();X3Display_InvalidateCoopFrame();SnesReplaySessionStateLoaded();
 }
 
 void X3DrawPpuFrame(void) {
@@ -1140,7 +1140,7 @@ void X3StateLoadExtra(SaveLoadInfo *sli, uint32_t version) {
 }
 
 void X3OnStateLoaded(uint32_t version) {
-  MmxReplayStateLoaded();
+  SnesReplaySessionStateLoaded();
   (void)version;
   /* Renderer history belongs to the abandoned timeline, not this snapshot. */
   WsShadowReset();

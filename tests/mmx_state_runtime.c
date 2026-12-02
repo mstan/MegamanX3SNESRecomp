@@ -517,7 +517,7 @@ int main(int argc,char **argv) {
       g_last_drawable_height=720;
       frame(i<60?SNES_PAD_RIGHT:0);
     }
-    MmxReplayShutdown();
+    SnesReplaySessionShutdown();
   }
   return result;
 }

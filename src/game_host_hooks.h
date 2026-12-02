@@ -2,7 +2,7 @@
 #include "desktop/host_main.h"
 #include "desktop/config.h"
 #include "desktop/sdl_compat.h"
-#include "mmx_replay.h"
+#include "replay_adapter.h"
 #include "x3_display.h"
 #include "x3_coop_settings.h"
 #include "x3_rtl.h"
@@ -31,7 +31,7 @@ static void diagnostic_prepare_frame(int dw,int dh,int *w,int *h) {
     *w=field.width*panes;*h=224;
   }
   else diagnostic_prepare(dw,dh,w,h);
-  int extra; MmxReplayViewport(w,&extra);
+  int extra; X3ReplayViewport(w,&extra);
   X3Display_SetCoopPanelWidth(coop && *w>0 && *w%panes==0?(unsigned)(*w/panes):256);
 }
 /* Read-only capture of the actual compositor output for private peer QA. */
@@ -61,9 +61,6 @@ static void diagnostic_after_frame(const SnesDesktopHostFrameStats *stats) {
 #if defined(SNES_HAS_LOBBY_CLIENT) && defined(SNESRECOMP_NET_ROLLBACK) && SNESRECOMP_TRACE
   x3_net_diagnostic_progress(stats->frame);
 #endif
-  if(MmxReplayPlaying() && (MmxReplayFinished() || MmxReplayFailed())) {
-    SDL_Event quit={0}; quit.type=SDL_QUIT; SDL_PushEvent(&quit);
-  }
 }
 static void diagnostic_after_config(void) {
   if(getenv("MMX_REPLAY_FAST")) {
@@ -76,16 +73,7 @@ static void diagnostic_viewport(int fw,int fh,int dw,int dh,SnesDisplayViewport 
   SnesDisplayAspect_ComputeViewport(fw,fh,dw,dh,SnesDisplayAspect_Clamp(g_config.display_aspect),
                                    g_config.ignore_aspect_ratio,false,out);
 }
-static int MmxDiagnosticDesktopMain(const SnesDesktopHostGame *base,int argc,char **argv) {
-  MmxStartupLogging();
-  for(int arg=1;arg+1<argc;++arg)
-    if(!strcmp(argv[arg],"--config")) MmxReplaySetConfigPath(argv[arg+1]);
-  for(int arg=1;arg<argc;++arg) {
-    if(strcmp(argv[arg],"--replay-diagnostic"))continue;
-    if(arg+1==argc || !MmxReplayPlayback(argv[arg+1]))return 2;
-    for(int i=arg;i+2<=argc;++i)argv[i]=argv[i+2];
-    argc-=2;break;
-  }
+static int X3DesktopMain(const SnesDesktopHostGame *base,int argc,char **argv) {
   SnesDesktopHostGame game=*base;
   game.num_players=2;
   diagnostic_game=&game;diagnostic_native_widescreen=game.native_widescreen;
@@ -96,7 +84,6 @@ static int MmxDiagnosticDesktopMain(const SnesDesktopHostGame *base,int argc,cha
   game.window_base_width=X3CoopSettingsWindowWidth;
   game.after_run_frame=diagnostic_after_frame;
   game.after_config=diagnostic_after_config;
-  game.on_shutdown=MmxReplayShutdown;
 #if defined(SNES_HAS_LOBBY_CLIENT) && defined(SNESRECOMP_NET_ROLLBACK)
   game.configure_launcher=x3_net_configure_launcher;
   game.prepare_netplay=x3_net_prepare;
@@ -107,7 +94,5 @@ static int MmxDiagnosticDesktopMain(const SnesDesktopHostGame *base,int argc,cha
   game.netplay_diagnostic_pad=x3_net_diagnostic_pad;
 #endif
 #endif
-  int result=snesrecomp_desktop_main(&game,argc,argv);
-  MmxReplayShutdown();
-  return MmxReplayPlaying() && (MmxReplayFailed() || !MmxReplayFinished()) ? 2:result;
+  return snesrecomp_desktop_main(&game,argc,argv);
 }

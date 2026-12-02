@@ -100,22 +100,23 @@ python tools/dbgprobe.py cx4        # Cx4 command ring + unknown-command count
 python tools/dbgprobe.py shot x.bmp # screenshot through the debug surface
 ```
 
-## Build
+## Building from source
 
-```bash
-git submodule update --init --recursive
-cp /path/to/your/dump mmx3.sfc
-bash tools/regen.sh --no-tests      # emit src/gen/*.c + recomp/funcs.h
-cmake -S . -B build -G Ninja -DSNESRECOMP_ENABLE_TRACE=ON
-cmake --build build
+Clone recursively and use the pinned engine's shared build command. Supply
+your original ROM; generated C and declarations stay in the build directory.
+Windows builds use MinGW GCC/G++, CMake and Ninja. Use one shared cache for
+your SNES titles.
+
+```sh
+python snesrecomp/tools/build_game.py --title . --rom "/path/to/original.sfc" \
+  --build-dir /path/to/build/game --cache /path/to/cache/snesrecomp
 ```
 
-`-DSNESRECOMP_ENABLE_TRACE=ON` builds the TCP debug server and the always-on
-observability rings — the bring-up configuration. Omit it for a release build.
-
-This title opts into snesrecomp's package loader. The build preloads a
-default-enabled Mega Man X3 Widescreen feature under `mods/preloaded/packages`; users
-may also install data-only `.snesmod` archives from the launcher's Mods page.
+The default quick profile is for local development. The engine's
+`tools/package_game.py` builds the optimized release profile, stages the
+declared runtime payload and checks the archive. It requires committed source
+and initialized, clean dependencies. See the
+[engine build guide](https://github.com/RetroPortingToolKit/snesrecomp/blob/main/docs/TITLE_BUILD.md).
 
 ## Disassembly annotations
 
