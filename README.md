@@ -124,7 +124,7 @@ and initialized, clean dependencies. See the
 `third_party/dizProjects`. The tracked [symbol metadata](symbols/README.md)
 includes 70,916 identified instructions and recorded CPU modes. Upstream
 currently provides only a reset label. Regeneration applies the annotations;
-re-import with `python tools/diz_annotations.py --game x3`.
+re-import with `python snesrecomp/tools/diz_annotations.py --project-root . --rom /path/to/original.sfc`.
 
 ## License
 
@@ -148,7 +148,7 @@ Save-state and rewind controls, compatibility and focused verification: [SAVE_ST
 
 ## Coverage survey and regeneration
 
-Game-owned generation policy is in `recomp/generate.toml`; the shared framework runs the same hooks for `tools/regen.sh` and launcher rebuilds. See the [2026-10-18 coverage survey](docs/COVERAGE_2026-10-18.md) for verified ROM identity, observed scenes, corrections, and remaining validation limits.
+Game-owned generation policy is in `recomp/generate.toml`; the shared framework runs the same hooks for the shared engine build entry and launcher rebuilds. See the [2026-10-18 coverage survey](docs/COVERAGE_2026-10-18.md) for verified ROM identity, observed scenes, corrections, and remaining validation limits.
 
 ## Reporting gameplay problems
 

@@ -6,7 +6,7 @@ historical_profiles = ["tier2_coverage.json"]
 
 [[prepare]]
 engine_script = "tools/diz_annotations.py"
-args = ["--project-root", "{project_root}", "--rom", "{rom}"]
+args = ["--project-root", "{project_root}", "--rom", "{rom}", "--check"]
 
 [[postprocess]]
 script = "tools/apply_overrides.py"
