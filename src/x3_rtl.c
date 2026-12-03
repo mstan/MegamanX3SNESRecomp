@@ -40,7 +40,7 @@
 #include "snes/ppu.h"
 #include "snes/saveload.h"
 #include "snes/ws_shadow.h"
-#include "snes/mmx23_background.h"
+#include "background_profile.h"
 #include "types.h"
 #include "widescreen.h"
 
@@ -466,7 +466,8 @@ static void x3_configure_fortress_travel(void) {
 
 /* Exact background source for the widescreen margins. */
 void X3ConfigureWsBgMargins(void) {
-  Mmx23ConfigureWsBgMargins(g_snes, g_ppu, g_ram, g_ws_active);
+  SnesMetatileConfigureMargins(g_snes, g_ppu, g_ram, &kX3BackgroundProfile,
+      g_ws_active, 0, false);
   x3_configure_fortress_travel();
   /* Keep Maoh's genuine offscreen body inside its512px canvas while BG1
    * supplies the roof. Never reflect the boss or expose stale map
