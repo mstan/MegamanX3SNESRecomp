@@ -96,7 +96,7 @@ static int x3_net_prepare(int from_lobby,char *reason,size_t cap){
 #ifdef ENABLE_ORACLE_BACKEND
   oracle_active=g_config.enable_snes9x_oracle;
 #endif
-  if(MmxReplayPlaying() || oracle_active){
+  if(SnesReplaySessionPlaying() || oracle_active){
     snprintf(reason,cap,"Netplay does not support an oracle backend or diagnostic input replay.");return 0;
   }
   if(!from_lobby){

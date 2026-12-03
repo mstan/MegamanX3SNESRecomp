@@ -1,43 +1,45 @@
-/* Mega Man X3 identity/adaptation layer for the shared X2/X3 desktop host. */
-#define MMX_RTL_HEADER "x3_rtl.h"
-#define MMX_DISPLAY_HEADER "x3_display.h"
-#define MMX_SPC_HEADER "x3_spc_player.h"
+/* Title identity and render hooks for the engine desktop host. */
+#include "desktop/host_main.h"
+#include "desktop/config.h"
+#include "snesrecomp_rom_identity.h"
+#include "snes/ppu.h"
+#include "widescreen.h"
+#include "x3_rtl.h"
+#include "x3_display.h"
+#include "x3_spc_player.h"
+#include "replay_adapter.h"
+#include <stdlib.h>
+extern const RtlGameInfo kX3GameInfo;
+#include "game_host_hooks.h"
 
-#define MMX_WINDOW_TITLE "Mega Man X3 (Recompiled)"
-#define MMX_GAME_NAME "Mega Man X3"
-#define MMX_GAME_REGION "(USA)"
-#define MMX_LAUNCHER_TITLE "Mega Man X3 \xE2\x80\x94 Launcher"
-#define MMX_ROM_CRC32 0xFA0FE671u
-#define MMX_ROM_SHA256_BYTES \
-  0x65,0xb0,0x32,0x68,0xaf,0xac,0x29,0x63, \
-  0x30,0xe8,0xff,0x8d,0x60,0xdd,0x08,0x25, \
-  0x87,0x9e,0x13,0xed,0x65,0x8b,0x37,0x71, \
-  0x3c,0x03,0x4a,0x3b,0xd0,0x74,0xf1,0xd7
-#define MMX_ROM_SHA256_HEX \
-  "65b03268afac296330e8ff8d60dd0825879e13ed658b37713c034a3bd074f1d7"
-#define MMX_MOD_GAME_ID "megaman-x3-us"
-#define MMX_ROM_FILE "mmx3.sfc"
-#define MMX_ROM_CRC32_HEX "FA0FE671"
-#define MMX_DEBUG_PORT 4384
-#define MMX_HAS_BG3_SUB_OVERLAY 0
-#define MMX_WIDESCREEN_STATUS_LINES \
-  "# is native 4:3. X3's BG gutters, HUD, and object activation/cull\n" \
-  "# windows are adapted for 16:9. See docs/WIDESCREEN.md.\n"
-
-#define MmxDisplayViewport X3DisplayViewport
-#define MmxDisplay_ComputeFrameWidth(dw, dh, wide) \
-  X3Display_ComputeFrameWidth(dw, dh, (wide) && !X3UseNativeFrame())
-#define MmxDisplay_ComputeViewport X3Display_ComputeViewport
-#define MmxDisplay_GetWindowBaseWidth X3Display_GetWindowBaseWidth
-#define MmxDisplay_GetWindowBaseHeight X3Display_GetWindowBaseHeight
-#define MmxDisplay_SetWidescreenEnabled X3Display_SetWidescreenEnabled
-#define MmxDisplay_IsWidescreenEnabled X3Display_IsWidescreenEnabled
-#define MmxDisplay_IsWidescreenActive X3Display_IsWidescreenActive
-#define MmxDisplay_GetCurrentFrameWidth X3Display_GetCurrentFrameWidth
-#define MmxConfigureWsHud X3ConfigureWsHud
-#define MmxConfigureWsBgMargins X3ConfigureWsBgMargins
-#define kMmxGameInfo kX3GameInfo
-
-#include "mmx_diagnostics_host.h"
-#define snesrecomp_desktop_main MmxDiagnosticDesktopMain
-#include "desktop/mmx23_host_main.inc"
+static void prepare_frame(int dw,int dh,int *w,int *h) {
+  *w=X3Display_ComputeFrameWidth(dw,dh,g_config.widescreen && !X3UseNativeFrame()); *h=224;
+  int extra; X3ReplayViewport(w,&extra);
+}
+static void begin_frame(unsigned number) {
+  (void)number; X3ConfigureWsHud();
+  PpuSetWidescreenBg3Widen(g_ppu,0);
+  PpuSetWidescreenLineEnhancer(g_ppu,NULL,NULL); X3ConfigureWsBgMargins();
+}
+void X3Display_SetWidescreenEnabled(bool enabled) { snesrecomp_desktop_set_widescreen(enabled); }
+bool X3Display_IsWidescreenEnabled(void) { return g_config.widescreen; }
+bool X3Display_IsWidescreenActive(void) { return g_ws_active; }
+int X3Display_GetCurrentFrameWidth(void) { return snesrecomp_desktop_frame_width(); }
+#ifndef MMX_DESKTOP_ENTRY
+#define MMX_DESKTOP_ENTRY main
+#endif
+int MMX_DESKTOP_ENTRY(int argc,char **argv) {
+  ConfigUseStateMenuDefaults();
+  static const SnesDesktopHostGame game={
+    .display_name="Mega Man X3",.window_title="Mega Man X3 (Recompiled)",
+    .launcher_title="Mega Man X3 — Launcher",.region="(USA)",
+    .rom_file=SNESRECOMP_ROM_FILE,.expected_sha256_hex=SNESRECOMP_ROM_EXPECTED_SHA256,
+    .expected_crc32_hex=SNESRECOMP_ROM_EXPECTED_CRC32,.game_id=SNESRECOMP_ROM_GAME_ID,
+    .build_version=SNESRECOMP_BUILD_VERSION,.env_prefix="MMX",.game_info=&kX3GameInfo,
+    .debug_port=4384,.widescreen_supported=1,.native_widescreen=1,.state_menu_hotkeys=1,
+    .simulation_hz=60.0,.create_spc_player=SmwSpcPlayer_Create,.prepare_frame=prepare_frame,
+    .begin_sim_frame=begin_frame,.window_base_width=X3Display_GetWindowBaseWidth,
+    .window_base_height=X3Display_GetWindowBaseHeight,.replay_session=&kX3ReplaySession,
+  };
+  return X3DesktopMain(&game,argc,argv);
+}

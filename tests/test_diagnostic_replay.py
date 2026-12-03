@@ -20,7 +20,7 @@ def main():
     a=p.parse_args()
     exe,state_exe,rom=[v.resolve(strict=True) for v in (a.exe,a.state_exe,a.rom)]
     work=a.work_dir.resolve();work.mkdir(parents=True,exist_ok=False)
-    helper=Path(__file__).resolve().parents[1]/'tools/replay_diagnostic.py'
+    helper=Path(__file__).resolve().parents[1]/'snesrecomp/tools/replay_diagnostic.py'
     evidence=[]
     base_env={**os.environ,'SDL_VIDEODRIVER':'dummy','SDL_AUDIODRIVER':'dummy','PYTHONIOENCODING':'utf-8',
               'SNESRECOMP_RUNAHEAD':'0','SNESRECOMP_REWIND_INTERVAL':'1','MMX_REPLAY_FAST':'1'}
