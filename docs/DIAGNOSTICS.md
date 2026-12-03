@@ -26,8 +26,8 @@ input without a completed checksum and is reported as incomplete.
 Use the matching release and your own verified USA ROM. Python 3.11+:
 
 ```powershell
-python tools/replay_diagnostic.py logs/capture.replay --check
-python tools/replay_diagnostic.py logs/capture.replay --exe ./MegaManX3SNESRecomp.exe --rom /path/to/mmx3.sfc --work-dir /path/to/new-reproduction
+python snesrecomp/tools/replay_diagnostic.py logs/capture.replay --check
+python snesrecomp/tools/replay_diagnostic.py logs/capture.replay --exe ./MegaManX3SNESRecomp.exe --rom /path/to/mmx3.sfc --work-dir /path/to/new-reproduction
 ```
 
 The helper copies diagnostics and restores the captured effective mods/settings
