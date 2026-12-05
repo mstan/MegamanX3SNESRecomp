@@ -4,6 +4,7 @@
 #include "recomp_launcher.h"
 #include "mod_runtime.h"
 #include "netplay/snes_netplay.h"
+#include "netplay/snes_host_lobby.h"
 #include "netplay/snes_netplay_rb.h"
 #include "netplay/snes_state_digest.h"
 #include "host_paths.h"
@@ -14,7 +15,7 @@
 #include "desktop/host_api.h"
 
 static const char x3_net_package[]="megaman-x3.coop";
-static const uint8_t x3_net_rom[32]={MMX_ROM_SHA256_BYTES};
+static uint8_t x3_net_rom[32];
 static uint8_t x3_net_executable[32];
 static uint32_t x3_net_sim_settings;
 #if SNESRECOMP_TRACE
@@ -26,6 +27,12 @@ static uint32_t x3_net_word(const uint8_t *bytes){
 }
 static int x3_net_identify(void){
   char path[4096];size_t size=0;
+  if(strlen(SNESRECOMP_ROM_EXPECTED_SHA256)!=64)return 0;
+  for(unsigned i=0;i<32;++i){
+    unsigned value;
+    if(sscanf(SNESRECOMP_ROM_EXPECTED_SHA256+i*2,"%2x",&value)!=1)return 0;
+    x3_net_rom[i]=(uint8_t)value;
+  }
   if(!snesrecomp_exe_path(path,sizeof(path)))return 0;
   void *binary=SDL_LoadFile(path,&size);
   if(!binary || !size){SDL_free(binary);return 0;}
@@ -76,6 +83,21 @@ static int x3_net_temporary_plan(void){
   const RecompLauncherCModProvider *mods=snes_mod_runtime_launcher_provider_c();
   return mods && snes_mod_runtime_begin_temporary_c() &&
       mods->feature_enable(mods->ctx,x3_net_package,"coop",1);
+}
+static const SnesHostLobbyOpts *x3_net_lobby_options(void){
+  static SnesHostLobbyOpts options={.rematch_set_ready=1,.max_players=2,
+      .no_spectators=1,.temporary_mod_choices=1};
+  options.cosmetic_allow=x3_net_cosmetic_allow();
+  return &options;
+}
+static int x3_net_configure(SnesNetplayConfig *config,int from_lobby,int variant,
+    char *reason,size_t cap){
+  (void)from_lobby;(void)variant;
+  if(!config->rollback || config->spectator || config->slot_count!=2 ||
+      config->local_slot<0 || config->local_slot>1){
+    snprintf(reason,cap,"Online co-op requires two players and rollback.");return 0;
+  }
+  return 1;
 }
 static void x3_net_mode_changed(int enabled){
   if(enabled)(void)x3_net_temporary_plan();

@@ -88,11 +88,8 @@ static int X3DesktopMain(const SnesDesktopHostGame *base,int argc,char **argv) {
   game.configure_launcher=x3_net_configure_launcher;
   game.prepare_netplay=x3_net_prepare;
   game.netplay_ready=x3_net_ready;
-  game.netplay_cosmetic_allow=x3_net_cosmetic_allow;
-  game.netplay_requires_seated_rollback=1;
-#if SNESRECOMP_TRACE
-  game.netplay_diagnostic_pad=x3_net_diagnostic_pad;
-#endif
+  game.lobby_options=x3_net_lobby_options;
+  game.configure_netplay=x3_net_configure;
 #endif
   return snesrecomp_desktop_main(&game,argc,argv);
 }
